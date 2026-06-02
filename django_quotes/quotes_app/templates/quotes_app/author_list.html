@@ -1,0 +1,17 @@
+{% extends "quotes_app/base.html" %}
+
+{% block title %}All Authors{% endblock %}
+
+{% block content %}
+<h1>All authors</h1>
+<ul>
+    {% for author in authors %}
+    <li>
+        <a href="{% url 'author_detail' author.slug %}">{{ author.fullname }}</a>
+        ({{ author.quote_count }} quote{{ author.quote_count|pluralize }})
+    </li>
+    {% empty %}
+    <li>No authors yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

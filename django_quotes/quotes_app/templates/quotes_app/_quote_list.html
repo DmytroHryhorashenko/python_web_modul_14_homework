@@ -1,0 +1,15 @@
+{% for quote in quotes %}
+<article class="quote">
+    <span class="text">{{ quote.text }}</span>
+    <span>by <small class="author">
+        <a href="{% url 'author_detail' quote.author.slug %}">{{ quote.author.fullname }}</a>
+    </small></span>
+    <div class="tags">
+        {% for tag in quote.tags.all %}
+            <a class="tag" href="{% url 'quote_by_tag' tag.slug %}">{{ tag.name }}</a>
+        {% endfor %}
+    </div>
+</article>
+{% empty %}
+<p>No quotes yet.{% if user.is_authenticated %} Use the scrape button to import data.{% endif %}</p>
+{% endfor %}

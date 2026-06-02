@@ -1,0 +1,262 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: #f5f5f5;
+    color: #333;
+    margin: 0;
+    line-height: 1.6;
+}
+
+a {
+    color: #a86b32;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 24px;
+}
+
+header .container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #333;
+}
+
+nav a {
+    margin-right: 16px;
+}
+
+.quote {
+    background: #fff;
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.quote .text {
+    font-size: 1.15rem;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.quote .author {
+    font-weight: bold;
+    color: #555;
+}
+
+.tags {
+    margin-top: 10px;
+}
+
+.tag {
+    display: inline-block;
+    background: #6c757d;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 0.85rem;
+    margin-right: 6px;
+    margin-bottom: 4px;
+}
+
+.tag:hover {
+    background: #5a6268;
+    color: #fff;
+    text-decoration: none;
+}
+
+.sidebar {
+    background: #fff;
+    padding: 16px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin-bottom: 24px;
+}
+
+.sidebar h3 {
+    margin-top: 0;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 24px;
+}
+
+@media (max-width: 768px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.pagination {
+    text-align: center;
+    margin: 24px 0;
+}
+
+.pagination a,
+.pagination span {
+    display: inline-block;
+    padding: 8px 16px;
+    margin: 0 4px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.pagination .current {
+    background: #a86b32;
+    color: #fff;
+    border-color: #a86b32;
+}
+
+.pagination .disabled {
+    color: #aaa;
+    pointer-events: none;
+}
+
+form.card {
+    background: #fff;
+    padding: 24px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    max-width: 500px;
+}
+
+.form-row {
+    margin-bottom: 16px;
+}
+
+.form-row label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: bold;
+}
+
+.form-row input,
+.form-row textarea,
+.form-row select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: inherit;
+}
+
+.btn {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #a86b32;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn:hover {
+    background: #8f5a28;
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn-secondary {
+    background: #6c757d;
+}
+
+.btn-danger {
+    background: #c0392b;
+}
+
+.messages {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+}
+
+.messages li {
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.messages .success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.messages .error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.messages .info {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.author-header h2 {
+    margin-bottom: 4px;
+}
+
+.author-born {
+    color: #666;
+    font-style: italic;
+}
+
+.scrape-panel {
+    background: #fff8e7;
+    border: 1px solid #e8d4a8;
+    padding: 16px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.scrape-panel form {
+    display: inline-block;
+    margin-right: 12px;
+}
+
+.errorlist {
+    color: #c0392b;
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+}
+
+.help-text {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.auth-links {
+    font-size: 0.95rem;
+}

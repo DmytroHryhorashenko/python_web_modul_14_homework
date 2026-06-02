@@ -1,0 +1,13 @@
+<div class="sidebar">
+    <h3>Top Ten tags</h3>
+    {% if top_tags %}
+        <div class="tags">
+            {% for tag in top_tags %}
+                <a class="tag" href="{% url 'quote_by_tag' tag.slug %}">{{ tag.name }}</a>
+            {% endfor %}
+            <p class="help-text" style="margin-top:12px">Click a tag to filter quotes.</p>
+        </div>
+    {% else %}
+        <p class="help-text">No tags yet.</p>
+    {% endif %}
+</div>

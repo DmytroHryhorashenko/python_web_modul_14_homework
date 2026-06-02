@@ -1,0 +1,19 @@
+{% extends "quotes_app/base.html" %}
+
+{% block title %}Add Quote{% endblock %}
+
+{% block content %}
+<h1>Add a new quote</h1>
+<form method="post" class="card">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-row">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="help-text">{{ field.help_text }}</p>{% endif %}
+        {{ field.errors }}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn">Save quote</button>
+</form>
+{% endblock %}

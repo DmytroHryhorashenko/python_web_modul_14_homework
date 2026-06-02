@@ -1,0 +1,34 @@
+{% extends "quotes_app/base.html" %}
+
+{% block title %}Quotes to Scrape{% endblock %}
+
+{% block content %}
+<div class="layout">
+    <section>
+        <h1>Quotes to Scrape</h1>
+        <p>Click on a tag to see matching quotes. Browse pages with <strong>Previous</strong> / <strong>Next</strong>.</p>
+
+        {% if user.is_authenticated %}
+        <div class="scrape-panel">
+            <strong>Import data from quotes.toscrape.com</strong>
+            <form method="post" action="{% url 'scrape_quotes' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn">Scrape quotes</button>
+            </form>
+            <form method="post" action="{% url 'scrape_quotes' %}">
+                {% csrf_token %}
+                <input type="hidden" name="clear" value="1">
+                <button type="submit" class="btn btn-danger">Clear &amp; scrape</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% include "quotes_app/_quote_list.html" %}
+        {% include "quotes_app/_pagination.html" %}
+    </section>
+
+    <aside>
+        {% include "quotes_app/_top_tags.html" %}
+    </aside>
+</div>
+{% endblock %}

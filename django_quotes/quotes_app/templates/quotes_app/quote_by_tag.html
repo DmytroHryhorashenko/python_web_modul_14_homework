@@ -1,0 +1,18 @@
+{% extends "quotes_app/base.html" %}
+
+{% block title %}Tag: {{ tag.name }}{% endblock %}
+
+{% block content %}
+<div class="layout">
+    <section>
+        <h1>Viewing tag: <a href="{% url 'quote_by_tag' tag.slug %}">{{ tag.name }}</a></h1>
+
+        {% include "quotes_app/_quote_list.html" %}
+        {% include "quotes_app/_pagination.html" %}
+    </section>
+
+    <aside>
+        {% include "quotes_app/_top_tags.html" %}
+    </aside>
+</div>
+{% endblock %}

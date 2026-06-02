@@ -1,0 +1,31 @@
+{% extends "quotes_app/base.html" %}
+
+{% block title %}{{ author.fullname }}{% endblock %}
+
+{% block content %}
+<div class="layout">
+    <section>
+        <div class="author-header">
+            <h2>{{ author.fullname }}</h2>
+            {% if author.born_date or author.born_location %}
+            <p class="author-born">
+                Born: {{ author.born_date }}{% if author.born_location %} {{ author.born_location }}{% endif %}
+            </p>
+            {% endif %}
+        </div>
+
+        {% if author.description %}
+        <p>{{ author.description }}</p>
+        {% endif %}
+
+        <h3>Quotes by {{ author.fullname }}</h3>
+        {% with quotes=author.quotes.all %}
+            {% include "quotes_app/_quote_list.html" %}
+        {% endwith %}
+    </section>
+
+    <aside>
+        {% include "quotes_app/_top_tags.html" %}
+    </aside>
+</div>
+{% endblock %}
