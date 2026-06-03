@@ -1,7 +1,25 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
+from fastapi.responses import HTMLResponse, JSONResponse
 from sqlalchemy.orm import Session
 
 from app import crud
+from app.email_pages import (
+    password_reset_error_page,
+    password_reset_form_page,
+    password_reset_success_page,
+    verification_error_page,
+    verification_success_page,
+)
 from app.config import settings
 from app.database import get_db
 from app.models import User
@@ -126,15 +144,37 @@ def me(current_user: User = Depends(get_current_user)):
     return current_user
 
 
-@router.post("/verify-email", response_model=UserResponse, summary="Підтвердити email")
-def verify_email(body: VerifyEmailRequest, db: Session = Depends(get_db)):
-    user = crud.verify_user_email(db, token=body.token)
+def _verify_email_by_token(db: Session, token: str) -> User | None:
+    user = crud.verify_user_email(db, token=token)
+    if user:
+        clear_cached_user(user.id)
+    return user
+
+
+@router.get(
+    "/verify-email",
+    summary="Підтвердити email за посиланням з листа (GET)",
+    response_class=HTMLResponse,
+)
+def verify_email_get(token: str = Query(..., min_length=1), db: Session = Depends(get_db)):
+    user = _verify_email_by_token(db, token)
+    if not user:
+        return HTMLResponse(verification_error_page(), status_code=400)
+    return HTMLResponse(verification_success_page(user.email))
+
+
+@router.post(
+    "/verify-email",
+    response_model=UserResponse,
+    summary="Підтвердити email (POST, для API-клієнтів)",
+)
+def verify_email_post(body: VerifyEmailRequest, db: Session = Depends(get_db)):
+    user = _verify_email_by_token(db, body.token)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid or expired verification token",
         )
-    clear_cached_user(user.id)
     return user
 
 
@@ -181,23 +221,58 @@ def request_password_reset(
     return {"message": "If account exists, reset email has been sent"}
 
 
+def _reset_password(db: Session, token: str, new_password: str) -> User | None:
+    user = crud.reset_password_by_token(db, token=token, new_password=new_password)
+    if user:
+        clear_cached_user(user.id)
+    return user
+
+
+@router.get(
+    "/password-reset/confirm",
+    summary="Сторінка встановлення нового пароля за посиланням з листа (GET)",
+    response_class=HTMLResponse,
+)
+def password_reset_confirm_get(token: str = Query(..., min_length=1)):
+    action_url = f"{settings.app_base_url}/auth/password-reset/confirm"
+    return HTMLResponse(password_reset_form_page(token, action_url))
+
+
 @router.post("/password-reset/confirm", summary="Підтвердження скидання паролю")
-def confirm_password_reset(
-    body: PasswordResetConfirm,
-    db: Session = Depends(get_db),
-):
-    user = crud.reset_password_by_token(
-        db,
-        token=body.token,
-        new_password=body.new_password,
-    )
+async def confirm_password_reset(request: Request, db: Session = Depends(get_db)):
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        payload = PasswordResetConfirm(**(await request.json()))
+        reset_token = payload.token
+        password = payload.new_password
+        wants_html = False
+    else:
+        form = await request.form()
+        reset_token = form.get("token")
+        password = form.get("new_password")
+        if not reset_token or not password:
+            return HTMLResponse(
+                password_reset_error_page("Потрібні поля token та new_password."),
+                status_code=400,
+            )
+        wants_html = True
+
+    user = _reset_password(db, reset_token, password)
     if not user:
+        if wants_html:
+            return HTMLResponse(
+                password_reset_error_page("Недійсний або прострочений токен скидання пароля."),
+                status_code=400,
+            )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid reset token",
         )
-    clear_cached_user(user.id)
-    return {"message": "Password has been reset successfully"}
+
+    if wants_html:
+        return HTMLResponse(password_reset_success_page())
+
+    return JSONResponse({"message": "Password has been reset successfully"})
 
 
 @router.patch("/avatar", response_model=UserResponse, summary="Оновити аватар через Cloudinary")

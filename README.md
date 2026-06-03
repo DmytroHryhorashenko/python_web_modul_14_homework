@@ -21,13 +21,33 @@ REST API для зберігання та управління контакта�
 
 ## Швидкий старт
 
-### 1. Інфраструктура (Docker)
+### 1. Повний запуск через Docker Compose
+
+Скопіюйте `.env.example` у `.env` (для `JWT_SECRET`, Cloudinary тощо), потім:
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
-### 2. Віртуальне середовище та залежності
+Сервіси:
+
+| Сервіс   | URL |
+|----------|-----|
+| FastAPI  | http://127.0.0.1:8000 |
+| Django   | http://127.0.0.1:8001 |
+| MailHog  | http://127.0.0.1:8025 |
+| PostgreSQL | localhost:5432 |
+| Redis    | localhost:6379 |
+
+Посилання з листів (верифікація email, скидання пароля) відкриваються через **GET** у браузері; для API-клієнтів залишено **POST**.
+
+### 2. Локальна розробка (без контейнера API)
+
+```bash
+docker compose up -d db redis mailhog
+```
+
+### 3. Віртуальне середовище та залежності
 
 ```bash
 python -m venv .venv
@@ -35,7 +55,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 3. Налаштування
+### 4. Налаштування
 
 Скопіюйте `.env.example` у `.env` і за потреби змініть змінні:
 
@@ -45,7 +65,7 @@ copy .env.example .env
 
 Обов'язково змініть `JWT_SECRET` на власний секретний ключ.
 
-### 4. Запуск API
+### 5. Запуск API
 
 ```bash
 uvicorn app.main:app --reload
@@ -62,13 +82,15 @@ MailHog UI: http://127.0.0.1:8025
 | Метод | Шлях             | Опис                                      | Статуси              |
 |-------|------------------|-------------------------------------------|----------------------|
 | POST  | `/auth/register`   | Реєстрація користувача                    | 201, 409             |
-| POST  | `/auth/verify-email` | Підтвердження email за токеном         | 200, 400             |
+| GET   | `/auth/verify-email?token=` | Підтвердження email (посилання з листа) | 200, 400 |
+| POST  | `/auth/verify-email` | Підтвердження email (JSON, API)        | 200, 400             |
 | POST  | `/auth/resend-verification` | Повторна відправка листа верифікації | 200, 404 |
 | POST  | `/auth/login`      | Вхід (email + пароль)                     | 200, 401             |
 | POST  | `/auth/refresh`    | Оновлення пари токенів                    | 200, 401             |
 | GET   | `/auth/me`         | Поточний користувач                       | 200, 401             |
 | POST  | `/auth/password-reset/request` | Запит на скидання паролю      | 200                  |
-| POST  | `/auth/password-reset/confirm` | Підтвердження скидання паролю | 200, 400             |
+| GET   | `/auth/password-reset/confirm?token=` | Форма нового пароля (посилання з листа) | 200 |
+| POST  | `/auth/password-reset/confirm` | Підтвердження (JSON або form) | 200, 400             |
 | PATCH | `/auth/avatar`     | Оновити аватар користувача                | 200, 400             |
 
 ### Контакти (потрібен `Authorization: Bearer <access_token>`)
