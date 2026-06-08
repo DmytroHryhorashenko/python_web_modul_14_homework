@@ -15,6 +15,7 @@ from app.routers import auth, contacts
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Створює таблиці БД при старті застосунку."""
     Base.metadata.create_all(bind=engine)
     yield
 
@@ -46,6 +47,7 @@ app.include_router(auth.router)
 
 @app.get("/", tags=["root"])
 def root():
+    """Кореневий маршрут з посиланнями на документацію API."""
     return {
         "message": "Contacts API",
         "docs": "/docs",

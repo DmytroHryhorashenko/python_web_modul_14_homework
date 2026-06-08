@@ -3,7 +3,7 @@ import sys
 
 sys.path.insert(0, os.path.abspath(".."))
 
-project = "Contacts API"
+project = "Contacts API (ДЗ #14)"
 copyright = "2026"
 author = "Student"
 release = "1.0.0"

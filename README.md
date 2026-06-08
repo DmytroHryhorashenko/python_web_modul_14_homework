@@ -1,13 +1,15 @@
-# Домашнє завдання #13 — Contacts REST API
+# Домашнє завдання #14 — Contacts REST API
 
-REST API для зберігання та управління контактами на базі **FastAPI**, **SQLAlchemy** та **PostgreSQL**.
+Продовження домашнього завдання #13: REST API для зберігання та управління контактами на базі **FastAPI**, **SQLAlchemy** та **PostgreSQL**.
 
-## Можливості
+У цьому модулі додано **Sphinx-документацію**, **модульні тести (unittest)**, **функціональні тести (pytest)** та **покриття коду >95%** (`pytest-cov`).
+
+## Можливості (ДЗ #13 + #14)
 
 - **Аутентифікація**: реєстрація та вхід користувача
-- **Верифікація email** після реєстрації
+- **Верифікація email** після реєстрації (GET у браузері + POST для API)
 - **Авторизація**: JWT-токени (`access_token` + `refresh_token`)
-- **Скидання паролю** через email-токен
+- **Скидання паролю** через email-токен (HTML-форма + JSON API)
 - **Кешування поточного користувача** в Redis
 - **Оновлення аватара** через Cloudinary
 - **Rate limit** для маршрутів (окремо для створення контактів)
@@ -18,6 +20,50 @@ REST API для зберігання та управління контакта�
 - **Пошук**: параметр `q` — пошук за ім'ям, прізвищем або email
 - **Дні народження**: список контактів з ДН на найближчі 7 днів
 - **Документація API**: Swagger UI (`/docs`) та ReDoc (`/redoc`)
+- **Sphinx-документація** коду в каталозі `docs/`
+- **Автотести** з покриттям понад 95%
+
+## Домашнє завдання #14 — тести та документація
+
+### Sphinx
+
+Docstrings додано в основних модулях (`crud`, `security`, `models`, `database`, `config`, `routers`, `services`, `email_pages`).
+
+Збірка HTML-документації:
+
+```bash
+pip install sphinx
+cd docs
+sphinx-build -M html . _build
+```
+
+Результат: `docs/_build/html/index.html`
+
+### Модульні тести (unittest)
+
+Репозиторій `app.crud` — `tests/test_unit_repository_crud.py` (in-memory SQLite):
+
+```bash
+python -m unittest tests.test_unit_repository_crud -v
+```
+
+### Функціональні тести (pytest)
+
+Маршрути `/contacts` — `tests/test_functional_contacts.py`.  
+Додатково: `/auth`, `security`, `services`, `cloudinary`.
+
+```bash
+pip install -r requirements.txt
+python -m pytest tests/ -v
+```
+
+### Покриття коду (додаткове завдання)
+
+Поріг **95%** задано в `pytest.ini`:
+
+```bash
+python -m pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=95
+```
 
 ## Швидкий старт
 
@@ -72,7 +118,7 @@ uvicorn app.main:app --reload
 ```
 
 API: http://127.0.0.1:8000  
-Документація: http://127.0.0.1:8000/docs
+Документація: http://127.0.0.1:8000/docs  
 MailHog UI: http://127.0.0.1:8025
 
 ## Ендпоінти
@@ -153,18 +199,22 @@ curl -X POST "http://127.0.0.1:8000/auth/refresh" ^
 
 ```
 app/
-  config.py       # налаштування (DATABASE_URL, JWT)
-  database.py     # підключення SQLAlchemy
-  models.py       # моделі User та Contact
-  schemas.py      # Pydantic-схеми
-  crud.py         # операції з БД
-  security.py     # хешування паролів та JWT
-  limiter.py      # rate limiting (SlowAPI)
-  services/       # email, redis cache, cloudinary
-  main.py         # точка входу FastAPI
+  config.py         # налаштування (DATABASE_URL, JWT)
+  database.py       # підключення SQLAlchemy
+  models.py         # моделі User та Contact
+  schemas.py        # Pydantic-схеми
+  crud.py           # репозиторій (операції з БД)
+  security.py       # хешування паролів та JWT
+  email_pages.py    # HTML-сторінки для посилань з email
+  limiter.py        # rate limiting (SlowAPI)
+  services/         # email, redis cache, cloudinary
+  main.py           # точка входу FastAPI
   routers/
-    auth.py       # маршрути аутентифікації
-    contacts.py   # маршрути контактів
+    auth.py         # маршрути аутентифікації
+    contacts.py     # маршрути контактів
+docs/               # Sphinx-документація (ДЗ #14)
+tests/              # unittest + pytest (ДЗ #14)
+pytest.ini          # налаштування pytest та coverage
 ```
 
 ## Технології
@@ -175,3 +225,5 @@ app/
 - Pydantic v2 (валідація, EmailStr)
 - python-jose (JWT)
 - bcrypt (хешування паролів)
+- Sphinx (документація коду)
+- pytest, pytest-cov, unittest (тестування)
