@@ -1,7 +1,10 @@
+"""Налаштування застосунку з змінних середовища (.env)."""
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """Конфігурація API: БД, JWT, SMTP, Redis, Cloudinary."""
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

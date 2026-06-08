@@ -1,3 +1,5 @@
+"""Маршрути CRUD для контактів (потрібна авторизація)."""
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session

@@ -1,3 +1,5 @@
+"""Маршрути аутентифікації: реєстрація, JWT, email, пароль, аватар."""
+
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -287,8 +289,11 @@ def update_avatar(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Empty file",
         )
-    avatar_url = upload_avatar(file_bytes, file.filename or "avatar", current_user.id)
-    updated_user = crud.set_avatar_url(db, current_user, avatar_url)
+    user = db.query(User).filter(User.id == current_user.id).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    avatar_url = upload_avatar(file_bytes, file.filename or "avatar", user.id)
+    updated_user = crud.set_avatar_url(db, user, avatar_url)
     clear_cached_user(updated_user.id)
     return updated_user
 

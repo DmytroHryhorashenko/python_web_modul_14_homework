@@ -1,3 +1,5 @@
+"""Точка входу FastAPI: middleware, маршрути, lifespan."""
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI

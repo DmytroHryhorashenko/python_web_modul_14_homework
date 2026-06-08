@@ -1,3 +1,5 @@
+"""SQLAlchemy-моделі користувача та контакту."""
+
 from datetime import date
 
 from sqlalchemy import Date, ForeignKey, String, Text, UniqueConstraint
@@ -7,6 +9,8 @@ from app.database import Base
 
 
 class User(Base):
+    """Користувач системи (обліковий запис)."""
+
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
@@ -24,6 +28,8 @@ class User(Base):
 
 
 class Contact(Base):
+    """Контакт, прив'язаний до користувача."""
+
     __tablename__ = "contacts"
     __table_args__ = (UniqueConstraint("user_id", "email", name="uq_contacts_user_email"),)
 

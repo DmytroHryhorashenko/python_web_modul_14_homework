@@ -1,3 +1,5 @@
+"""JWT, хешування паролів і залежність поточного користувача."""
+
 from __future__ import annotations
 
 import hashlib
@@ -18,10 +20,12 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def hash_password(password: str) -> str:
+    """Повертає bcrypt-хеш пароля."""
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Перевіряє пароль проти збереженого хешу."""
     return bcrypt.checkpw(
         plain_password.encode("utf-8"),
         hashed_password.encode("utf-8"),
@@ -82,6 +86,7 @@ def get_current_user(
     creds: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
+    """Залежність FastAPI: поточний авторизований користувач за Bearer-токеном."""
     if creds is None or not creds.credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

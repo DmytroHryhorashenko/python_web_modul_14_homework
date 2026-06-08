@@ -1,3 +1,5 @@
+"""Репозиторій: операції з користувачами та контактами в базі даних."""
+
 import secrets
 from datetime import date
 
@@ -15,10 +17,12 @@ from app.security import (
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
+    """Повертає користувача за email або ``None``."""
     return db.query(User).filter(User.email == email).first()
 
 
 def create_user(db: Session, *, email: str, password: str) -> User:
+    """Створює нового користувача з хешованим паролем і токеном верифікації."""
     user = User(
         email=email,
         hashed_password=hash_password(password),
@@ -31,6 +35,7 @@ def create_user(db: Session, *, email: str, password: str) -> User:
 
 
 def authenticate_user(db: Session, *, email: str, password: str) -> User | None:
+    """Перевіряє email і пароль; повертає користувача або ``None``."""
     user = get_user_by_email(db, email)
     if not user:
         return None
@@ -40,6 +45,7 @@ def authenticate_user(db: Session, *, email: str, password: str) -> User | None:
 
 
 def set_refresh_token(db: Session, *, user: User, refresh_token: str | None) -> User:
+    """Зберігає хеш refresh-токена для користувача (або очищає його)."""
     user.refresh_token_hash = (
         hash_refresh_token(refresh_token) if refresh_token else None
     )
@@ -49,12 +55,14 @@ def set_refresh_token(db: Session, *, user: User, refresh_token: str | None) -> 
 
 
 def verify_refresh_token(db: Session, *, user: User, refresh_token: str) -> bool:
+    """Порівнює наданий refresh-токен із збереженим хешем."""
     if not user.refresh_token_hash:
         return False
     return user.refresh_token_hash == hash_refresh_token(refresh_token)
 
 
 def get_contact(db: Session, *, contact_id: int, user_id: int) -> Contact | None:
+    """Повертає контакт за id, якщо він належить користувачу."""
     return (
         db.query(Contact)
         .filter(Contact.id == contact_id, Contact.user_id == user_id)
@@ -70,6 +78,7 @@ def get_contacts(
     limit: int = 100,
     query: str | None = None,
 ) -> list[Contact]:
+    """Список контактів користувача з пагінацією та опційним пошуком."""
     q = db.query(Contact).filter(Contact.user_id == user_id)
     if query:
         pattern = f"%{query}%"
@@ -84,7 +93,7 @@ def get_contacts(
 
 
 def _days_until_birthday(birthday: date, today: date) -> int:
-    """Days until the next occurrence of birthday (0 = today)."""
+    """Кількість днів до наступного дня народження (0 — сьогодні)."""
     this_year = birthday.replace(year=today.year)
     if this_year < today:
         this_year = birthday.replace(year=today.year + 1)
@@ -92,6 +101,7 @@ def _days_until_birthday(birthday: date, today: date) -> int:
 
 
 def get_upcoming_birthdays(db: Session, *, user_id: int, days: int = 7) -> list[Contact]:
+    """Контакти з днями народження протягом наступних ``days`` днів."""
     today = date.today()
     contacts = db.query(Contact).filter(Contact.user_id == user_id).all()
     return [
@@ -102,6 +112,7 @@ def get_upcoming_birthdays(db: Session, *, user_id: int, days: int = 7) -> list[
 
 
 def create_contact(db: Session, *, user_id: int, contact_in: ContactCreate) -> Contact:
+    """Додає новий контакт для користувача."""
     contact = Contact(user_id=user_id, **contact_in.model_dump())
     db.add(contact)
     db.commit()
@@ -112,6 +123,7 @@ def create_contact(db: Session, *, user_id: int, contact_in: ContactCreate) -> C
 def update_contact(
     db: Session, contact: Contact, contact_in: ContactUpdate
 ) -> Contact:
+    """Оновлює поля контакту згідно з переданими даними."""
     update_data = contact_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(contact, field, value)
@@ -121,11 +133,13 @@ def update_contact(
 
 
 def delete_contact(db: Session, contact: Contact) -> None:
+    """Видаляє контакт з бази даних."""
     db.delete(contact)
     db.commit()
 
 
 def verify_user_email(db: Session, token: str) -> User | None:
+    """Підтверджує email за токеном верифікації."""
     user = db.query(User).filter(User.verification_token == token).first()
     if not user:
         return None
@@ -137,6 +151,7 @@ def verify_user_email(db: Session, token: str) -> User | None:
 
 
 def set_avatar_url(db: Session, user: User, avatar_url: str) -> User:
+    """Зберігає URL аватара користувача."""
     user.avatar_url = avatar_url
     db.commit()
     db.refresh(user)
@@ -144,6 +159,7 @@ def set_avatar_url(db: Session, user: User, avatar_url: str) -> User:
 
 
 def set_reset_token(db: Session, user: User) -> str:
+    """Генерує токен скидання паролю та зберігає його хеш."""
     token = secrets.token_urlsafe(32)
     user.reset_token_hash = make_sha256_hash(token)
     db.commit()
@@ -152,6 +168,7 @@ def set_reset_token(db: Session, user: User) -> str:
 
 
 def reset_password_by_token(db: Session, token: str, new_password: str) -> User | None:
+    """Встановлює новий пароль за токеном скидання."""
     token_hash = make_sha256_hash(token)
     user = db.query(User).filter(User.reset_token_hash == token_hash).first()
     if not user:
